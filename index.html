@@ -1,0 +1,2960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computer Networks (24CSH-337) — CO-Wise Marks Calculator</title>
+  <meta name="description" content="Self-contained Course Outcome (CO) wise marks calculator and live dynamic result spreadsheet for Computer Networks (24CSH-337), B.E. (Hons.) CSE Semester 5." />
+  <meta property="og:title" content="Computer Networks (24CSH-337) — CO-Wise Marks Calculator" />
+  <meta property="og:description" content="Self-contained Course Outcome (CO) wise marks calculator and live dynamic result spreadsheet for Computer Networks (24CSH-337)." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg-canvas: #f4f6f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-header: #ffffff;
+
+      --border-hairline: #dce2ec;
+      --border-strong: #c4cfde;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --brand-navy: #0f2942;
+      --brand-navy-hover: #1a3b5c;
+      --brand-navy-soft: #eef3f8;
+
+      /* CO Color Coding: CO2 = Teal, CO3 = Purple, CO4 = Blue */
+      --co2-main: #0d9488;
+      --co2-text: #0f766e;
+      --co2-bg: #f0fdfa;
+      --co2-border: #99f6e4;
+
+      --co3-main: #7c3aed;
+      --co3-text: #6d28d9;
+      --co3-bg: #f5f3ff;
+      --co3-border: #ddd6fe;
+
+      --co4-main: #2563eb;
+      --co4-text: #1d4ed8;
+      --co4-bg: #eff6ff;
+      --co4-border: #bfdbfe;
+
+      /* Semantic Pass / Fail / Error */
+      --pass-text: #065f46;
+      --pass-accent: #059669;
+      --pass-row-odd: #ecfdf5;
+      --pass-row-even: #e1f8ee;
+      --pass-row-hover: #d1fae5;
+
+      --fail-text: #991b1b;
+      --fail-accent: #dc2626;
+      --fail-row-odd: #fef2f2;
+      --fail-row-even: #fee2e2;
+      --fail-row-hover: #fecaca;
+
+      --error-main: #dc2626;
+      --error-bg: #fef2f2;
+      --error-tooltip: #7f1d1d;
+
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --radius-sm: 6px;
+      --radius-xs: 4px;
+
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-modal: 0 20px 40px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-tooltip: 0 6px 16px rgba(127, 29, 29, 0.22);
+
+      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SFMono-Regular", "Cascadia Code", Consolas, "Liberation Mono", Menlo, monospace;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    th:focus-visible {
+      outline: 2px solid var(--co4-main);
+      outline-offset: 2px;
+    }
+
+    /* ==================== BUTTON SYSTEM ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      min-height: 40px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.2;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 160ms var(--ease-out),
+                  border-color 160ms var(--ease-out),
+                  color 160ms var(--ease-out),
+                  transform 120ms var(--ease-out),
+                  box-shadow 160ms var(--ease-out);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--brand-navy);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--brand-navy-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn-danger-outline {
+      background-color: var(--bg-surface);
+      color: var(--fail-text);
+      border-color: #fca5a5;
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background-color: var(--error-bg);
+      border-color: var(--error-main);
+    }
+
+    .btn-danger {
+      background-color: var(--error-main);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: #b91c1c;
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 6px 12px;
+      font-size: 0.8125rem;
+    }
+
+    /* ==================== SCREEN 1: UID ENTRY ==================== */
+    .uid-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .uid-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .uid-card-header {
+      padding: 28px 32px 22px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+    }
+
+    .uid-kicker {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin: 0 0 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .uid-kicker .sep {
+      color: #94a3b8;
+    }
+
+    .uid-title {
+      margin: 0 0 10px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      text-wrap: balance;
+      line-height: 1.25;
+    }
+
+    .uid-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 16px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.8125rem;
+    }
+
+    .uid-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .uid-meta-label {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    .uid-meta-val {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .uid-card-body {
+      padding: 28px 32px 32px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .uid-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      font-size: 1rem;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+    }
+
+    .uid-input:focus {
+      outline: none;
+      border-color: var(--brand-navy);
+      box-shadow: 0 0 0 3px rgba(15, 41, 66, 0.12);
+    }
+
+    .uid-input.input-invalid {
+      border-color: var(--error-main);
+      background-color: var(--error-bg);
+    }
+
+    .uid-input.input-invalid:focus {
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+    }
+
+    .inline-error {
+      margin-top: 8px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--error-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .uid-submit-row {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .uid-submit-row .btn-primary {
+      width: 100%;
+      min-height: 46px;
+      font-size: 0.9375rem;
+    }
+
+    .uid-saved-note {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ==================== TOP BAR (MAIN APP) ==================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .top-bar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .top-uid-display {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-uid-value {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--brand-navy);
+      background: var(--brand-navy-soft);
+      padding: 4px 10px;
+      border-radius: var(--radius-xs);
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==================== EXAM INFO BAR ==================== */
+    .page-container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 24px 64px;
+    }
+
+    .exam-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 24px;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .exam-heading {
+      margin: 0;
+      font-size: 1.375rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .exam-meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    .exam-meta-line .sep {
+      color: #94a3b8;
+    }
+
+    .exam-meta-line strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* ==================== MAIN WORKSPACE GRID ==================== */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 368px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .sections-column {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    /* ==================== SECTION CARDS ==================== */
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-card-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .section-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.0625rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-subtitle {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    .section-subtotal-box {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .section-subtotal-num {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* ==================== QUESTION LIST ==================== */
+    .question-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .question-row {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr) 62px 136px;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 24px;
+      border-bottom: 1px solid #edf1f7;
+      transition: background-color 160ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+
+    .question-row:last-child {
+      border-bottom: none;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+
+    .question-row:hover {
+      background-color: #fafcfe;
+    }
+
+    .question-row.or-inactive {
+      opacity: 0.52;
+      background-color: #f8fafc;
+    }
+
+    .question-row.or-inactive:hover {
+      opacity: 0.85;
+    }
+
+    .question-row.or-active {
+      background-color: #f8fbff;
+    }
+
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 24px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid #edf1f7;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    .or-divider::before,
+    .or-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-hairline);
+    }
+
+    .q-number {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--brand-navy);
+      white-space: nowrap;
+    }
+
+    .q-or-tag {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .q-statement {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text-primary);
+    }
+
+    .q-or-status {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--co4-text);
+    }
+
+    .q-or-status.skipped {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* CO Badges: CO2 = Teal, CO3 = Purple, CO4 = Blue */
+    .co-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      border-radius: var(--radius-xs);
+      border: 1px solid transparent;
+      white-space: nowrap;
+      justify-self: start;
+    }
+
+    .co-badge.co2 {
+      color: var(--co2-text);
+      background-color: var(--co2-bg);
+      border-color: var(--co2-border);
+    }
+
+    .co-badge.co3 {
+      color: var(--co3-text);
+      background-color: var(--co3-bg);
+      border-color: var(--co3-border);
+    }
+
+    .co-badge.co4 {
+      color: var(--co4-text);
+      background-color: var(--co4-bg);
+      border-color: var(--co4-border);
+    }
+
+    /* Marks Input Cell */
+    .marks-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .marks-input {
+      width: 74px;
+      height: 40px;
+      padding: 0 10px;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: right;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color 150ms var(--ease-out),
+                  background-color 150ms var(--ease-out),
+                  box-shadow 150ms var(--ease-out);
+    }
+
+    .marks-input:focus {
+      outline: none;
+      border-color: var(--brand-navy);
+      box-shadow: 0 0 0 3px rgba(15, 41, 66, 0.12);
+    }
+
+    .marks-input.input-invalid {
+      border-color: var(--error-main);
+      background-color: var(--error-bg);
+      color: var(--fail-text);
+    }
+
+    .marks-input.input-invalid:focus {
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+    }
+
+    .max-marks-label {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      min-width: 34px;
+      white-space: nowrap;
+    }
+
+    /* Error Tooltip */
+    .error-tooltip {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 8px);
+      z-index: 25;
+      background: var(--error-tooltip);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: var(--radius-xs);
+      white-space: nowrap;
+      box-shadow: var(--shadow-tooltip);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+    }
+
+    .error-tooltip::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      right: 26px;
+      border-width: 5px;
+      border-style: solid;
+      border-color: var(--error-tooltip) transparent transparent transparent;
+    }
+
+    .error-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==================== RIGHT SUMMARY PANEL ==================== */
+    .summary-column {
+      position: sticky;
+      top: 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .summary-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    /* Grand Total Focal Anchor */
+    .grand-total-block {
+      padding: 24px;
+      background: var(--brand-navy);
+      color: #ffffff;
+    }
+
+    .grand-total-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .grand-total-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .status-text {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: var(--radius-xs);
+      white-space: nowrap;
+    }
+
+    .status-text.pass {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+
+    .status-text.fail {
+      background: rgba(248, 113, 113, 0.22);
+      color: #fca5a5;
+    }
+
+    .grand-total-figure {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .grand-total-score {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .grand-score-main {
+      font-size: 3.125rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .grand-score-max {
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: #94a3b8;
+    }
+
+    .grand-pct-main {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .grand-progress-track {
+      margin-top: 16px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .grand-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: #34d399;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 220ms var(--ease-out), background-color 220ms var(--ease-out);
+    }
+
+    .grand-progress-fill.below-pass {
+      background: #f87171;
+    }
+
+    /* Section Subtotals Strip */
+    .subtotals-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .subtotal-cell {
+      padding: 14px 12px;
+      text-align: center;
+      border-right: 1px solid var(--border-hairline);
+    }
+
+    .subtotal-cell:last-child {
+      border-right: none;
+    }
+
+    .subtotal-cell-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .subtotal-cell-val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .subtotal-cell-val span {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* CO Breakdown Panel */
+    .co-panel {
+      padding: 20px 24px;
+    }
+
+    .co-panel-title {
+      margin: 0 0 16px;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .co-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .co-item-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .co-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .co-item-qs {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .co-item-numbers {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.875rem;
+    }
+
+    .co-item-marks {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .co-item-pct {
+      font-weight: 700;
+      min-width: 48px;
+      text-align: right;
+    }
+
+    .co-item-pct.co2 { color: var(--co2-text); }
+    .co-item-pct.co3 { color: var(--co3-text); }
+    .co-item-pct.co4 { color: var(--co4-text); }
+
+    .co-bar-track {
+      height: 9px;
+      background: #e9eef5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .co-bar-fill {
+      height: 100%;
+      width: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 220ms var(--ease-out);
+      border-radius: 999px;
+    }
+
+    .co-bar-fill.co2 { background-color: var(--co2-main); }
+    .co-bar-fill.co3 { background-color: var(--co3-main); }
+    .co-bar-fill.co4 { background-color: var(--co4-main); }
+
+    /* Action Stack */
+    .summary-actions {
+      padding: 18px 24px 22px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .summary-actions .btn {
+      width: 100%;
+    }
+
+    .save-hint {
+      margin: 0;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .form-error-banner {
+      padding: 10px 12px;
+      background: var(--error-bg);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-sm);
+      color: var(--fail-text);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    /* ==================== SCREEN 3: LIVE DYNAMIC SPREADSHEET ==================== */
+    .spreadsheet-section {
+      margin-top: 36px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .spreadsheet-toolbar {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .spreadsheet-heading-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .spreadsheet-title {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .spreadsheet-hint {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .spreadsheet-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .table-scroll-container {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 480px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .sheet-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.8125rem;
+      min-width: 1280px;
+    }
+
+    .sheet-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: #eef2f7;
+      color: var(--text-primary);
+      font-weight: 700;
+      text-align: right;
+      padding: 12px 12px;
+      border-bottom: 1.5px solid var(--border-strong);
+      border-right: 1px solid #dde4ee;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .sheet-table thead th:first-child,
+    .sheet-table thead th:nth-child(2) {
+      text-align: left;
+    }
+
+    .sheet-table thead th:last-child {
+      text-align: center;
+      border-right: none;
+    }
+
+    .sheet-table thead th.sortable {
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out);
+    }
+
+    .sheet-table thead th.sortable:hover {
+      background: #e2e8f0;
+    }
+
+    .th-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sort-arrow {
+      font-size: 0.6875rem;
+      color: #94a3b8;
+      display: inline-block;
+      width: 12px;
+      text-align: center;
+    }
+
+    th.sorted-asc .sort-arrow,
+    th.sorted-desc .sort-arrow {
+      color: var(--brand-navy);
+    }
+
+    .th-co2 { border-top: 3px solid var(--co2-main); }
+    .th-co3 { border-top: 3px solid var(--co3-main); }
+    .th-co4 { border-top: 3px solid var(--co4-main); }
+
+    .sheet-table tbody tr {
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out);
+    }
+
+    .sheet-table tbody td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      border-right: 1px solid rgba(15, 23, 42, 0.06);
+      white-space: nowrap;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sheet-table tbody td:first-child,
+    .sheet-table tbody td:nth-child(2) {
+      text-align: left;
+    }
+
+    .sheet-table tbody td:last-child {
+      text-align: center;
+      border-right: none;
+    }
+
+    /* Color-coded & Striped Rows: Green >= 40%, Red < 40% */
+    .sheet-table tbody tr.row-pass:nth-child(odd) {
+      background-color: var(--pass-row-odd);
+      color: var(--pass-text);
+    }
+
+    .sheet-table tbody tr.row-pass:nth-child(even) {
+      background-color: var(--pass-row-even);
+      color: var(--pass-text);
+    }
+
+    .sheet-table tbody tr.row-pass:hover {
+      background-color: var(--pass-row-hover);
+    }
+
+    .sheet-table tbody tr.row-fail:nth-child(odd) {
+      background-color: var(--fail-row-odd);
+      color: var(--fail-text);
+    }
+
+    .sheet-table tbody tr.row-fail:nth-child(even) {
+      background-color: var(--fail-row-even);
+      color: var(--fail-text);
+    }
+
+    .sheet-table tbody tr.row-fail:hover {
+      background-color: var(--fail-row-hover);
+    }
+
+    .sheet-table tbody tr.row-active-uid td:first-child {
+      box-shadow: inset 3px 0 0 var(--brand-navy);
+    }
+
+    .sheet-table tbody tr.row-flash {
+      animation: rowHighlight 900ms var(--ease-out);
+    }
+
+    @keyframes rowHighlight {
+      0% { filter: brightness(0.92); }
+      100% { filter: brightness(1); }
+    }
+
+    .cell-uid {
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .cell-time {
+      font-size: 0.75rem;
+      opacity: 0.85;
+    }
+
+    .cell-strong {
+      font-weight: 700;
+    }
+
+    .cell-outcome-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-left: 6px;
+      opacity: 0.9;
+    }
+
+    .row-delete-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 10px;
+      min-height: 30px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--fail-text);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #fca5a5;
+      border-radius: var(--radius-xs);
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+    }
+
+    .row-delete-btn:hover {
+      background: var(--error-main);
+      border-color: var(--error-main);
+      color: #ffffff;
+    }
+
+    /* Empty State */
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state-title {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .empty-state-desc {
+      margin: 0;
+      font-size: 0.85rem;
+    }
+
+    /* Spreadsheet Bottom Summary Footer */
+    .spreadsheet-footer {
+      padding: 16px 24px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 28px;
+      font-size: 0.875rem;
+    }
+
+    .sheet-stats-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px 28px;
+    }
+
+    .sheet-stat {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .sheet-stat-label {
+      color: var(--text-secondary);
+      font-size: 0.8125rem;
+    }
+
+    .sheet-stat-value {
+      font-weight: 700;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+
+    .sheet-legend {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(15, 23, 42, 0.15);
+    }
+
+    .legend-swatch.pass { background-color: var(--pass-row-hover); }
+    .legend-swatch.fail { background-color: var(--fail-row-hover); }
+
+    /* ==================== CUSTOM CONFIRMATION MODAL ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms var(--ease-out);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      padding: 24px;
+      transform: translateY(8px) scale(0.98);
+      transition: transform 180ms var(--ease-out);
+    }
+
+    .modal-backdrop.open .modal-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 1.0625rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-message {
+      margin: 0 0 22px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* ==================== TOAST NOTIFICATION ==================== */
+    .toast-region {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--brand-navy);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-modal);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+      max-width: 360px;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.toast-error {
+      background: var(--fail-text);
+    }
+
+    /* ==================== RESPONSIVE BREAKPOINTS ==================== */
+    @media (max-width: 1040px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-column {
+        position: static;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .top-bar-inner {
+        padding: 10px 16px;
+        gap: 10px;
+      }
+
+      .brand-title {
+        font-size: 0.9rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .top-uid-label {
+        display: none;
+      }
+
+      .page-container {
+        padding: 16px 14px 48px;
+      }
+
+      .section-card-header {
+        padding: 14px 16px;
+      }
+
+      .question-row {
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+          "qmeta input"
+          "stmt stmt";
+        gap: 10px 12px;
+        padding: 14px 16px;
+      }
+
+      .q-number {
+        grid-area: qmeta;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .q-co-cell {
+        grid-area: qmeta;
+        justify-self: end;
+      }
+
+      .q-statement {
+        grid-area: stmt;
+        font-size: 0.875rem;
+      }
+
+      .marks-input-wrap {
+        grid-area: input;
+      }
+
+      .marks-input {
+        height: 44px;
+        width: 76px;
+      }
+
+      .uid-card-header,
+      .uid-card-body {
+        padding: 22px 20px;
+      }
+
+      .uid-meta-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .spreadsheet-toolbar,
+      .spreadsheet-footer {
+        padding: 16px;
+      }
+
+      .toast-region {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+      }
+
+      .toast {
+        max-width: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== SCREEN 1: UID ENTRY ==================== -->
+  <section id="uidScreen" class="uid-screen" aria-labelledby="uidScreenTitle">
+    <div class="uid-card">
+      <div class="uid-card-header">
+        <p class="uid-kicker">
+          <span>24CSH-337</span>
+          <span class="sep" aria-hidden="true">&middot;</span>
+          <span>Semester 5</span>
+          <span class="sep" aria-hidden="true">&middot;</span>
+          <span>Academic Year 2026&ndash;2027</span>
+        </p>
+        <h1 id="uidScreenTitle" class="uid-title">Computer Networks CO-Wise Marks Calculator</h1>
+        <div class="uid-meta-grid">
+          <div class="uid-meta-item">
+            <span class="uid-meta-label">Program</span>
+            <span class="uid-meta-val">B.E. (Hons.) CSE</span>
+          </div>
+          <div class="uid-meta-item">
+            <span class="uid-meta-label">Maximum Marks</span>
+            <span class="uid-meta-val tabular">60 Marks (CO2, CO3, CO4)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="uid-card-body">
+        <form id="uidForm" novalidate>
+          <label for="uidInput" class="field-label">University ID (UID)</label>
+          <input
+            type="text"
+            id="uidInput"
+            class="uid-input"
+            placeholder="e.g. 24BCS10042"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="uidError"
+          />
+          <div id="uidError" class="inline-error hidden" role="alert">
+            Please enter a University ID (UID) before proceeding.
+          </div>
+
+          <div class="uid-submit-row">
+            <button type="submit" class="btn btn-primary">Open Marks Calculator</button>
+            <div id="uidSavedCountNote" class="uid-saved-note hidden"></div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN CALCULATOR + SPREADSHEET ==================== -->
+  <div id="calculatorApp" class="hidden">
+
+    <!-- Persistent Top Bar -->
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <div class="brand-title">Computer Networks &middot; 24CSH-337</div>
+
+        <div class="top-uid-display">
+          <span class="top-uid-label">Active UID:</span>
+          <span id="activeUidDisplay" class="top-uid-value"></span>
+        </div>
+
+        <button type="button" id="changeUidBtn" class="btn btn-secondary btn-sm">
+          Change UID
+        </button>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <!-- Exam Paper Metadata Banner -->
+      <div class="exam-banner">
+        <h1 class="exam-heading">Course Outcome Marks Evaluation</h1>
+        <div class="exam-meta-line">
+          <span><strong>Program:</strong> B.E. (Hons.) Computer Science and Engineering</span>
+          <span class="sep" aria-hidden="true">&middot;</span>
+          <span><strong>Semester:</strong> 5</span>
+          <span class="sep" aria-hidden="true">&middot;</span>
+          <span><strong>Max Marks:</strong> 60</span>
+          <span class="sep" aria-hidden="true">&middot;</span>
+          <span><strong>Academic Year:</strong> 2026&ndash;2027</span>
+        </div>
+      </div>
+
+      <!-- SCREEN 2: MARKS ENTRY CALCULATOR -->
+      <div class="workspace-grid">
+        <!-- Left Column: Section Cards -->
+        <div class="sections-column" id="sectionsContainer">
+          <!-- Populated cleanly via embedded JS -->
+        </div>
+
+        <!-- Right Column: Sticky Live Totals & CO Breakdown -->
+        <aside class="summary-column" aria-label="Live marks summary and CO breakdown">
+          <div class="summary-card">
+            <!-- Prominent Grand Total -->
+            <div class="grand-total-block">
+              <div class="grand-total-header">
+                <span class="grand-total-label">Grand Total</span>
+                <span id="grandStatusText" class="status-text fail">Below 40%</span>
+              </div>
+              <div class="grand-total-figure">
+                <div class="grand-total-score">
+                  <span id="grandTotalNum" class="grand-score-main tabular">0</span>
+                  <span class="grand-score-max tabular">/ 60</span>
+                </div>
+                <span id="grandTotalPct" class="grand-pct-main tabular">0.0%</span>
+              </div>
+              <div class="grand-progress-track" aria-hidden="true">
+                <div id="grandProgressFill" class="grand-progress-fill below-pass"></div>
+              </div>
+            </div>
+
+            <!-- Section Subtotals Strip -->
+            <div class="subtotals-grid">
+              <div class="subtotal-cell">
+                <div class="subtotal-cell-label">Section A</div>
+                <div class="subtotal-cell-val tabular">
+                  <span id="summarySecA" style="font-size:1rem;font-weight:700;color:var(--text-primary);">0</span>
+                  <span>/ 10</span>
+                </div>
+              </div>
+              <div class="subtotal-cell">
+                <div class="subtotal-cell-label">Section B</div>
+                <div class="subtotal-cell-val tabular">
+                  <span id="summarySecB" style="font-size:1rem;font-weight:700;color:var(--text-primary);">0</span>
+                  <span>/ 20</span>
+                </div>
+              </div>
+              <div class="subtotal-cell">
+                <div class="subtotal-cell-label">Section C</div>
+                <div class="subtotal-cell-val tabular">
+                  <span id="summarySecC" style="font-size:1rem;font-weight:700;color:var(--text-primary);">0</span>
+                  <span>/ 30</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- CO-Wise Breakdown -->
+            <div class="co-panel">
+              <h2 class="co-panel-title">CO-Wise Attainment</h2>
+              <div class="co-list" id="coBreakdownList">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Calculator Actions -->
+            <div class="summary-actions">
+              <div id="formErrorBanner" class="form-error-banner hidden" role="alert"></div>
+              <button type="button" id="saveRowBtn" class="btn btn-primary">
+                Save / Update Row
+              </button>
+              <button type="button" id="resetCalcBtn" class="btn btn-secondary">
+                Reset Calculator
+              </button>
+              <p id="saveModeHint" class="save-hint">Saves current marks to the live spreadsheet below.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- SCREEN 3: LIVE DYNAMIC SPREADSHEET -->
+      <section class="spreadsheet-section" aria-labelledby="spreadsheetTitle">
+        <div class="spreadsheet-toolbar">
+          <div class="spreadsheet-heading-group">
+            <h2 id="spreadsheetTitle" class="spreadsheet-title">Live Results Spreadsheet</h2>
+            <p class="spreadsheet-hint">Click any column header to sort &middot; Click any row to load its marks into the calculator</p>
+          </div>
+          <div class="spreadsheet-actions">
+            <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm">
+              Export to CSV
+            </button>
+            <button type="button" id="clearAllBtn" class="btn btn-danger-outline btn-sm">
+              Clear All Data
+            </button>
+          </div>
+        </div>
+
+        <div class="table-scroll-container" id="tableScrollContainer">
+          <table class="sheet-table" id="resultsTable">
+            <thead>
+              <tr id="tableHeaderRow"></tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+
+          <div id="emptyState" class="empty-state">
+            <p class="empty-state-title">No student records saved yet</p>
+            <p class="empty-state-desc">Enter marks above and click "Save / Update Row" to record results in the live spreadsheet.</p>
+          </div>
+        </div>
+
+        <div class="spreadsheet-footer">
+          <div class="sheet-stats-group">
+            <div class="sheet-stat">
+              <span class="sheet-stat-label">Total Rows:</span>
+              <span id="footerRowCount" class="sheet-stat-value">0</span>
+            </div>
+            <div class="sheet-stat">
+              <span class="sheet-stat-label">Class Average (Grand Total):</span>
+              <span id="footerAvgTotal" class="sheet-stat-value">0.00 / 60</span>
+            </div>
+            <div class="sheet-stat">
+              <span class="sheet-stat-label">Class Average (%):</span>
+              <span id="footerAvgPct" class="sheet-stat-value">0.0%</span>
+            </div>
+            <div class="sheet-stat">
+              <span class="sheet-stat-label">Pass (&ge; 40%):</span>
+              <span id="footerPassCount" class="sheet-stat-value">0 / 0</span>
+            </div>
+          </div>
+
+          <div class="sheet-legend" aria-label="Row color legend">
+            <span class="legend-item">
+              <span class="legend-swatch pass" aria-hidden="true"></span>
+              <span>Pass (&ge; 40%)</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch fail" aria-hidden="true"></span>
+              <span>Below 40%</span>
+            </span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Custom Accessible Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-describedby="confirmModalMessage">
+    <div class="modal-dialog">
+      <h3 id="confirmModalTitle" class="modal-title">Confirm Action</h3>
+      <p id="confirmModalMessage" class="modal-message"></p>
+      <div class="modal-actions">
+        <button type="button" id="modalCancelBtn" class="btn btn-secondary btn-sm">Cancel</button>
+        <button type="button" id="modalConfirmBtn" class="btn btn-danger btn-sm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Region -->
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ==================== EXAM CONFIGURATION ==================== */
+      const STORAGE_KEY = "cn_24csh337_co_results_v1";
+      const GRAND_MAX = 60;
+      const PASS_THRESHOLD = 40;
+
+      const SECTIONS = [
+        {
+          id: "A",
+          title: "Section A",
+          subtitle: "5 \u00d7 2 = 10 marks (all 5 questions compulsory)",
+          maxMarks: 10,
+          questions: [
+            {
+              id: "Q1",
+              label: "Q1",
+              statement: "Compare CSMA/CD and CSMA/CA protocols in terms of their working principles",
+              co: "CO2",
+              max: 2
+            },
+            {
+              id: "Q2",
+              label: "Q2",
+              statement: "Explain the significance of shortest path computation in routing",
+              co: "CO3",
+              max: 2
+            },
+            {
+              id: "Q3",
+              label: "Q3",
+              statement: "A company allows employees to continue communication while moving between different wireless networks. Identify the networking technology that supports this requirement",
+              co: "CO4",
+              max: 2
+            },
+            {
+              id: "Q4",
+              label: "Q4",
+              statement: "Recognize the purpose of port addressing in transport layer communication",
+              co: "CO4",
+              max: 2
+            },
+            {
+              id: "Q5",
+              label: "Q5",
+              statement: "Interpret the role of flow control in TCP communication",
+              co: "CO4",
+              max: 2
+            }
+          ]
+        },
+        {
+          id: "B",
+          title: "Section B",
+          subtitle: "4 \u00d7 5 = 20 marks (all 4 questions compulsory)",
+          maxMarks: 20,
+          questions: [
+            {
+              id: "Q6",
+              label: "Q6",
+              statement: "Explain error detection and correction techniques such as parity, checksum, CRC. Explain how these mechanisms improve the reliability of data transmission",
+              co: "CO2",
+              max: 5
+            },
+            {
+              id: "Q7",
+              label: "Q7",
+              statement: "Analyze congestion control techniques including datagram subnet management, load shedding, performance and maintain quality of service during periods of heavy traffic",
+              co: "CO3",
+              max: 5
+            },
+            {
+              id: "Q8",
+              label: "Q8",
+              statement: "Illustrate the process of TCP connection establishment and connection release",
+              co: "CO4",
+              max: 5
+            },
+            {
+              id: "Q9",
+              label: "Q9",
+              statement: "Analyze the structure and functions of the TCP header",
+              co: "CO4",
+              max: 5
+            }
+          ]
+        },
+        {
+          id: "C",
+          title: "Section C",
+          subtitle: "3 \u00d7 10 = 30 marks \u2014 Q10 and Q11 are compulsory. Attempt either Q12 OR Q13.",
+          maxMarks: 30,
+          questions: [
+            {
+              id: "Q10",
+              label: "Q10",
+              statement: "Analyze error detection and management access control techniques including CSMA/CD Code, CRC, Parity Check, ALOHA, CSMA/CD, and these mechanisms with the help of suitable techniques. Explain how communication improves reliability and efficiency in network",
+              co: "CO2",
+              max: 10
+            },
+            {
+              id: "Q11",
+              label: "Q11",
+              statement: "Using a suitable diagram, analyze the major design issues of the Network Layer in a multinational company's network infrastructure. Explain how addressing schemes, subnet organizations, packet forwarding mechanisms and routing decisions can be integrated, support forwarding and optimal resource utilization across geographically distributed locations",
+              co: "CO2",
+              max: 10
+            },
+            {
+              id: "Q12",
+              label: "Q12",
+              statement: "A mobile workforce accesses enterprise applications while traveling across different cities. Explain the requirements of the above system by answering the following: (a) Analyze the requirements of the above system, (b) Evaluate the role of DNS for domain name resolution, and low-latency communication for video conferencing, (c) Evaluate the suitability of UDP for real-time resources efficiency applications",
+              co: "CO4",
+              max: 10,
+              orPair: "Q13"
+            },
+            {
+              id: "Q13",
+              label: "Q13",
+              orTag: "OR Choice",
+              statement: "Evaluate TCP and UDP protocols with respect to connection management, reliability, and communication efficiency",
+              co: "CO4",
+              max: 10,
+              orPair: "Q12"
+            }
+          ]
+        }
+      ];
+
+      // Derive exact CO max marks from contributing question definitions:
+      // CO2: Q1(2) + Q6(5) + Q10(10) + Q11(10) = 27
+      // CO3: Q2(2) + Q7(5) = 7
+      // CO4: Q3(2) + Q4(2) + Q5(2) + Q8(5) + Q9(5) + Q12/Q13(10) = 26
+      // Grand Total: 27 + 7 + 26 = 60
+      const CO_CONFIG = [
+        {
+          id: "CO2",
+          cssClass: "co2",
+          questions: ["Q1", "Q6", "Q10", "Q11"],
+          questionsLabel: "Q1, Q6, Q10, Q11",
+          maxMarks: 27
+        },
+        {
+          id: "CO3",
+          cssClass: "co3",
+          questions: ["Q2", "Q7"],
+          questionsLabel: "Q2, Q7",
+          maxMarks: 7
+        },
+        {
+          id: "CO4",
+          cssClass: "co4",
+          questions: ["Q3", "Q4", "Q5", "Q8", "Q9", "Q12", "Q13"],
+          questionsLabel: "Q3\u2013Q5, Q8\u2013Q9, Q12/Q13",
+          maxMarks: 26
+        }
+      ];
+
+      const ALL_QUESTIONS = SECTIONS.reduce(function (acc, sec) {
+        return acc.concat(sec.questions);
+      }, []);
+
+      const QUESTION_MAP = {};
+      ALL_QUESTIONS.forEach(function (q) {
+        QUESTION_MAP[q.id] = q;
+      });
+
+      const SPREADSHEET_COLUMNS = [
+        { key: "uid", label: "UID", type: "string" },
+        { key: "timestampMs", label: "Timestamp", type: "number", displayKey: "timestamp" },
+        { key: "secA", label: "Sec A Total", type: "number" },
+        { key: "secB", label: "Sec B Total", type: "number" },
+        { key: "secC", label: "Sec C Total", type: "number" },
+        { key: "co2Marks", label: "CO2 Marks", type: "number", headerClass: "th-co2" },
+        { key: "co2Max", label: "CO2 Max", type: "number", headerClass: "th-co2" },
+        { key: "co2Pct", label: "CO2 %", type: "percent", headerClass: "th-co2" },
+        { key: "co3Marks", label: "CO3 Marks", type: "number", headerClass: "th-co3" },
+        { key: "co3Max", label: "CO3 Max", type: "number", headerClass: "th-co3" },
+        { key: "co3Pct", label: "CO3 %", type: "percent", headerClass: "th-co3" },
+        { key: "co4Marks", label: "CO4 Marks", type: "number", headerClass: "th-co4" },
+        { key: "co4Max", label: "CO4 Max", type: "number", headerClass: "th-co4" },
+        { key: "co4Pct", label: "CO4 %", type: "percent", headerClass: "th-co4" },
+        { key: "grandTotal", label: "Grand Total", type: "number", strong: true },
+        { key: "outOf", label: "Out Of", type: "number" },
+        { key: "overallPct", label: "Overall %", type: "overallPercent", strong: true }
+      ];
+
+      /* ==================== STATE ==================== */
+      let activeUid = "";
+      let records = loadRecords();
+      let sortState = { key: "timestampMs", dir: "desc" };
+      let inputElements = {};
+      let tooltipElements = {};
+      let rowElements = {};
+      let orStatusElements = {};
+      let sectionSubtotalElements = {};
+      let coUiRefs = {};
+      let invalidFields = {};
+      let pendingModalAction = null;
+      let lastFlashedUid = null;
+
+      /* ==================== DOM REFERENCES ==================== */
+      const uidScreen = document.getElementById("uidScreen");
+      const uidForm = document.getElementById("uidForm");
+      const uidInput = document.getElementById("uidInput");
+      const uidError = document.getElementById("uidError");
+      const uidSavedCountNote = document.getElementById("uidSavedCountNote");
+
+      const calculatorApp = document.getElementById("calculatorApp");
+      const activeUidDisplay = document.getElementById("activeUidDisplay");
+      const changeUidBtn = document.getElementById("changeUidBtn");
+
+      const sectionsContainer = document.getElementById("sectionsContainer");
+      const coBreakdownList = document.getElementById("coBreakdownList");
+
+      const grandTotalNum = document.getElementById("grandTotalNum");
+      const grandTotalPct = document.getElementById("grandTotalPct");
+      const grandStatusText = document.getElementById("grandStatusText");
+      const grandProgressFill = document.getElementById("grandProgressFill");
+
+      const summarySecA = document.getElementById("summarySecA");
+      const summarySecB = document.getElementById("summarySecB");
+      const summarySecC = document.getElementById("summarySecC");
+
+      const formErrorBanner = document.getElementById("formErrorBanner");
+      const saveRowBtn = document.getElementById("saveRowBtn");
+      const resetCalcBtn = document.getElementById("resetCalcBtn");
+      const saveModeHint = document.getElementById("saveModeHint");
+
+      const exportCsvBtn = document.getElementById("exportCsvBtn");
+      const clearAllBtn = document.getElementById("clearAllBtn");
+      const tableHeaderRow = document.getElementById("tableHeaderRow");
+      const tableBody = document.getElementById("tableBody");
+      const emptyState = document.getElementById("emptyState");
+
+      const footerRowCount = document.getElementById("footerRowCount");
+      const footerAvgTotal = document.getElementById("footerAvgTotal");
+      const footerAvgPct = document.getElementById("footerAvgPct");
+      const footerPassCount = document.getElementById("footerPassCount");
+
+      const confirmModal = document.getElementById("confirmModal");
+      const confirmModalTitle = document.getElementById("confirmModalTitle");
+      const confirmModalMessage = document.getElementById("confirmModalMessage");
+      const modalCancelBtn = document.getElementById("modalCancelBtn");
+      const modalConfirmBtn = document.getElementById("modalConfirmBtn");
+
+      const toastRegion = document.getElementById("toastRegion");
+
+      /* ==================== STORAGE HELPERS ==================== */
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed;
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function persistRecords() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (err) {
+          showToast("Unable to save to browser storage.", true);
+        }
+      }
+
+      function normalizeUid(uid) {
+        return uid.trim().toLowerCase();
+      }
+
+      function findRecordByUid(uid) {
+        const key = normalizeUid(uid);
+        return records.find(function (r) {
+          return normalizeUid(r.uid) === key;
+        }) || null;
+      }
+
+      /* ==================== UTILITY HELPERS ==================== */
+      function formatPct(value) {
+        return value.toFixed(1) + "%";
+      }
+
+      function roundOneDecimal(value) {
+        return Math.round(value * 10) / 10;
+      }
+
+      function formatTimestamp(date) {
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const dd = String(date.getDate()).padStart(2, "0");
+        const mmm = months[date.getMonth()];
+        const yyyy = date.getFullYear();
+        const hh = String(date.getHours()).padStart(2, "0");
+        const mm = String(date.getMinutes()).padStart(2, "0");
+        const ss = String(date.getSeconds()).padStart(2, "0");
+        return dd + " " + mmm + " " + yyyy + ", " + hh + ":" + mm + ":" + ss;
+      }
+
+      function showToast(message, isError) {
+        const toast = document.createElement("div");
+        toast.className = "toast" + (isError ? " toast-error" : "");
+        toast.textContent = message;
+        toastRegion.appendChild(toast);
+
+        requestAnimationFrame(function () {
+          toast.classList.add("visible");
+        });
+
+        setTimeout(function () {
+          toast.classList.remove("visible");
+          setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 220);
+        }, 2800);
+      }
+
+      /* ==================== CONFIRMATION MODAL ==================== */
+      function openConfirmModal(title, message, confirmLabel, onConfirm) {
+        confirmModalTitle.textContent = title;
+        confirmModalMessage.textContent = message;
+        modalConfirmBtn.textContent = confirmLabel;
+        pendingModalAction = onConfirm;
+        confirmModal.classList.add("open");
+        modalCancelBtn.focus();
+      }
+
+      function closeConfirmModal() {
+        confirmModal.classList.remove("open");
+        pendingModalAction = null;
+      }
+
+      modalCancelBtn.addEventListener("click", closeConfirmModal);
+      modalConfirmBtn.addEventListener("click", function () {
+        const fn = pendingModalAction;
+        closeConfirmModal();
+        if (typeof fn === "function") fn();
+      });
+
+      confirmModal.addEventListener("click", function (e) {
+        if (e.target === confirmModal) closeConfirmModal();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && confirmModal.classList.contains("open")) {
+          closeConfirmModal();
+        }
+      });
+
+      /* ==================== BUILD SCREEN 2: SECTIONS & CO PANEL ==================== */
+      function buildSectionCards() {
+        sectionsContainer.textContent = "";
+
+        SECTIONS.forEach(function (sec) {
+          const card = document.createElement("section");
+          card.className = "section-card";
+          card.setAttribute("aria-labelledby", "sec-heading-" + sec.id);
+
+          // Card Header
+          const header = document.createElement("div");
+          header.className = "section-card-header";
+
+          const titleGroup = document.createElement("div");
+          titleGroup.className = "section-title-group";
+
+          const h2 = document.createElement("h2");
+          h2.id = "sec-heading-" + sec.id;
+          h2.className = "section-title";
+          h2.textContent = sec.title;
+
+          const sub = document.createElement("p");
+          sub.className = "section-subtitle";
+          sub.textContent = sec.subtitle;
+
+          titleGroup.appendChild(h2);
+          titleGroup.appendChild(sub);
+
+          const subtotalBox = document.createElement("div");
+          subtotalBox.className = "section-subtotal-box tabular";
+
+          const subtotalLabel = document.createElement("span");
+          subtotalLabel.textContent = "Subtotal:";
+
+          const subtotalNum = document.createElement("span");
+          subtotalNum.className = "section-subtotal-num";
+          subtotalNum.textContent = "0";
+          sectionSubtotalElements[sec.id] = subtotalNum;
+
+          const subtotalMax = document.createElement("span");
+          subtotalMax.textContent = "/ " + sec.maxMarks;
+
+          subtotalBox.appendChild(subtotalLabel);
+          subtotalBox.appendChild(subtotalNum);
+          subtotalBox.appendChild(subtotalMax);
+
+          header.appendChild(titleGroup);
+          header.appendChild(subtotalBox);
+          card.appendChild(header);
+
+          // Question Rows
+          const list = document.createElement("div");
+          list.className = "question-list";
+
+          sec.questions.forEach(function (q) {
+            if (q.id === "Q13") {
+              const orDivider = document.createElement("div");
+              orDivider.className = "or-divider";
+              orDivider.textContent = "OR \u2014 ATTEMPT EITHER Q12 OR Q13";
+              list.appendChild(orDivider);
+            }
+
+            const row = document.createElement("div");
+            row.className = "question-row";
+            rowElements[q.id] = row;
+
+            // Q Number
+            const qNumCell = document.createElement("div");
+            qNumCell.className = "q-number";
+            qNumCell.textContent = q.label;
+
+            if (q.orTag) {
+              const orTag = document.createElement("span");
+              orTag.className = "q-or-tag";
+              orTag.textContent = "(OR)";
+              qNumCell.appendChild(orTag);
+            }
+
+            // Statement
+            const stmtCell = document.createElement("div");
+            stmtCell.className = "q-statement";
+
+            const stmtText = document.createElement("div");
+            stmtText.textContent = q.statement;
+            stmtCell.appendChild(stmtText);
+
+            if (q.orPair) {
+              const statusEl = document.createElement("span");
+              statusEl.className = "q-or-status hidden";
+              orStatusElements[q.id] = statusEl;
+              stmtCell.appendChild(statusEl);
+            }
+
+            // CO Badge
+            const coCell = document.createElement("div");
+            coCell.className = "q-co-cell";
+            const badge = document.createElement("span");
+            badge.className = "co-badge " + q.co.toLowerCase();
+            badge.textContent = q.co;
+            coCell.appendChild(badge);
+
+            // Input Cell
+            const inputWrap = document.createElement("div");
+            inputWrap.className = "marks-input-wrap";
+
+            const tooltip = document.createElement("div");
+            tooltip.className = "error-tooltip";
+            tooltip.id = "tooltip-" + q.id;
+            tooltip.setAttribute("role", "alert");
+            tooltipElements[q.id] = tooltip;
+
+            const input = document.createElement("input");
+            input.type = "number";
+            input.id = "input-" + q.id;
+            input.className = "marks-input";
+            input.min = "0";
+            input.max = String(q.max);
+            input.step = "1";
+            input.inputMode = "numeric";
+            input.placeholder = "0";
+            input.setAttribute("aria-label", q.label + " marks out of " + q.max + " (" + q.co + ")");
+            input.setAttribute("aria-describedby", "tooltip-" + q.id);
+
+            input.addEventListener("input", function () {
+              handleQuestionInput(q.id);
+            });
+
+            inputElements[q.id] = input;
+
+            const maxLbl = document.createElement("span");
+            maxLbl.className = "max-marks-label";
+            maxLbl.textContent = "/ " + q.max;
+
+            inputWrap.appendChild(tooltip);
+            inputWrap.appendChild(input);
+            inputWrap.appendChild(maxLbl);
+
+            row.appendChild(qNumCell);
+            row.appendChild(stmtCell);
+            row.appendChild(coCell);
+            row.appendChild(inputWrap);
+
+            list.appendChild(row);
+          });
+
+          card.appendChild(list);
+          sectionsContainer.appendChild(card);
+        });
+      }
+
+      function buildCoBreakdownPanel() {
+        coBreakdownList.textContent = "";
+
+        CO_CONFIG.forEach(function (co) {
+          const item = document.createElement("div");
+          item.className = "co-item";
+
+          const header = document.createElement("div");
+          header.className = "co-item-header";
+
+          const left = document.createElement("div");
+          left.className = "co-item-left";
+
+          const badge = document.createElement("span");
+          badge.className = "co-badge " + co.cssClass;
+          badge.textContent = co.id;
+
+          const qs = document.createElement("span");
+          qs.className = "co-item-qs";
+          qs.textContent = co.questionsLabel;
+
+          left.appendChild(badge);
+          left.appendChild(qs);
+
+          const nums = document.createElement("div");
+          nums.className = "co-item-numbers tabular";
+
+          const marksEl = document.createElement("span");
+          marksEl.className = "co-item-marks";
+          marksEl.textContent = "0 / " + co.maxMarks;
+
+          const pctEl = document.createElement("span");
+          pctEl.className = "co-item-pct " + co.cssClass;
+          pctEl.textContent = "0.0%";
+
+          nums.appendChild(marksEl);
+          nums.appendChild(pctEl);
+
+          header.appendChild(left);
+          header.appendChild(nums);
+
+          const track = document.createElement("div");
+          track.className = "co-bar-track";
+          track.setAttribute("role", "progressbar");
+          track.setAttribute("aria-label", co.id + " attainment percentage");
+          track.setAttribute("aria-valuemin", "0");
+          track.setAttribute("aria-valuemax", "100");
+          track.setAttribute("aria-valuenow", "0");
+
+          const fill = document.createElement("div");
+          fill.className = "co-bar-fill " + co.cssClass;
+          track.appendChild(fill);
+
+          item.appendChild(header);
+          item.appendChild(track);
+          coBreakdownList.appendChild(item);
+
+          coUiRefs[co.id] = {
+            marksEl: marksEl,
+            pctEl: pctEl,
+            track: track,
+            fill: fill
+          };
+        });
+      }
+
+      /* ==================== VALIDATION & LIVE CALCULATION ==================== */
+      function validateQuestionInput(qId) {
+        const q = QUESTION_MAP[qId];
+        const input = inputElements[qId];
+        const tooltip = tooltipElements[qId];
+        const raw = input.value.trim();
+
+        let errorMsg = "";
+
+        if (input.validity && input.validity.badInput) {
+          errorMsg = "Enter a valid number (0\u2013" + q.max + ")";
+        } else if (raw !== "") {
+          const num = Number(raw);
+          if (Number.isNaN(num)) {
+            errorMsg = "Enter a valid number";
+          } else if (num < 0) {
+            errorMsg = "Cannot be negative (min 0)";
+          } else if (num > q.max) {
+            errorMsg = "Exceeds max marks (" + q.max + ")";
+          } else if (!Number.isInteger(num)) {
+            errorMsg = "Whole numbers only (step 1)";
+          }
+        }
+
+        if (errorMsg) {
+          invalidFields[qId] = errorMsg;
+          input.classList.add("input-invalid");
+          input.setAttribute("aria-invalid", "true");
+          tooltip.textContent = errorMsg;
+          tooltip.classList.add("visible");
+          return 0;
+        } else {
+          delete invalidFields[qId];
+          input.classList.remove("input-invalid");
+          input.removeAttribute("aria-invalid");
+          tooltip.textContent = "";
+          tooltip.classList.remove("visible");
+          return raw === "" ? 0 : Number(raw);
+        }
+      }
+
+      function updateOrPairVisuals() {
+        const q12Val = inputElements["Q12"].value.trim();
+        const q13Val = inputElements["Q13"].value.trim();
+        const q12Has = q12Val !== "" || (inputElements["Q12"].validity && inputElements["Q12"].validity.badInput);
+        const q13Has = q13Val !== "" || (inputElements["Q13"].validity && inputElements["Q13"].validity.badInput);
+
+        rowElements["Q12"].classList.remove("or-active", "or-inactive");
+        rowElements["Q13"].classList.remove("or-active", "or-inactive");
+        orStatusElements["Q12"].className = "q-or-status hidden";
+        orStatusElements["Q13"].className = "q-or-status hidden";
+
+        if (q12Has && !q13Has) {
+          rowElements["Q12"].classList.add("or-active");
+          rowElements["Q13"].classList.add("or-inactive");
+          orStatusElements["Q12"].textContent = "Selected OR option";
+          orStatusElements["Q12"].className = "q-or-status";
+          orStatusElements["Q13"].textContent = "Cleared (Q12 attempted \u2014 typing here switches to Q13)";
+          orStatusElements["Q13"].className = "q-or-status skipped";
+        } else if (q13Has && !q12Has) {
+          rowElements["Q13"].classList.add("or-active");
+          rowElements["Q12"].classList.add("or-inactive");
+          orStatusElements["Q13"].textContent = "Selected OR option";
+          orStatusElements["Q13"].className = "q-or-status";
+          orStatusElements["Q12"].textContent = "Cleared (Q13 attempted \u2014 typing here switches to Q12)";
+          orStatusElements["Q12"].className = "q-or-status skipped";
+        }
+      }
+
+      function handleQuestionInput(qId) {
+        const q = QUESTION_MAP[qId];
+        const input = inputElements[qId];
+        const hasInput = input.value.trim() !== "" || (input.validity && input.validity.badInput);
+
+        // Enforce Q12 <-> Q13 mutual exclusivity immediately
+        if (q.orPair && hasInput) {
+          const otherInput = inputElements[q.orPair];
+          otherInput.value = "";
+          validateQuestionInput(q.orPair);
+        }
+
+        validateQuestionInput(qId);
+        updateOrPairVisuals();
+        recalculateAll();
+      }
+
+      function getCurrentValues() {
+        const marks = {};
+        ALL_QUESTIONS.forEach(function (q) {
+          const raw = inputElements[q.id].value.trim();
+          if (invalidFields[q.id] || raw === "") {
+            marks[q.id] = 0;
+          } else {
+            marks[q.id] = Number(raw);
+          }
+        });
+        return marks;
+      }
+
+      function getRawQuestionInputs() {
+        const rawMap = {};
+        ALL_QUESTIONS.forEach(function (q) {
+          rawMap[q.id] = inputElements[q.id].value.trim();
+        });
+        return rawMap;
+      }
+
+      function computeMetrics(marks) {
+        const secA = marks.Q1 + marks.Q2 + marks.Q3 + marks.Q4 + marks.Q5;
+        const secB = marks.Q6 + marks.Q7 + marks.Q8 + marks.Q9;
+        const orScore = marks.Q12 > 0 ? marks.Q12 : marks.Q13;
+        const secC = marks.Q10 + marks.Q11 + orScore;
+
+        const co2Marks = marks.Q1 + marks.Q6 + marks.Q10 + marks.Q11;
+        const co2Max = CO_CONFIG[0].maxMarks;
+        const co2Pct = roundOneDecimal((co2Marks / co2Max) * 100);
+
+        const co3Marks = marks.Q2 + marks.Q7;
+        const co3Max = CO_CONFIG[1].maxMarks;
+        const co3Pct = roundOneDecimal((co3Marks / co3Max) * 100);
+
+        const co4Marks = marks.Q3 + marks.Q4 + marks.Q5 + marks.Q8 + marks.Q9 + orScore;
+        const co4Max = CO_CONFIG[2].maxMarks;
+        const co4Pct = roundOneDecimal((co4Marks / co4Max) * 100);
+
+        const grandTotal = secA + secB + secC;
+        const overallPct = roundOneDecimal((grandTotal / GRAND_MAX) * 100);
+
+        return {
+          secA: secA,
+          secB: secB,
+          secC: secC,
+          co2Marks: co2Marks,
+          co2Max: co2Max,
+          co2Pct: co2Pct,
+          co3Marks: co3Marks,
+          co3Max: co3Max,
+          co3Pct: co3Pct,
+          co4Marks: co4Marks,
+          co4Max: co4Max,
+          co4Pct: co4Pct,
+          grandTotal: grandTotal,
+          outOf: GRAND_MAX,
+          overallPct: overallPct
+        };
+      }
+
+      function recalculateAll() {
+        const marks = getCurrentValues();
+        const m = computeMetrics(marks);
+
+        // Section subtotals
+        sectionSubtotalElements.A.textContent = String(m.secA);
+        sectionSubtotalElements.B.textContent = String(m.secB);
+        sectionSubtotalElements.C.textContent = String(m.secC);
+
+        summarySecA.textContent = String(m.secA);
+        summarySecB.textContent = String(m.secB);
+        summarySecC.textContent = String(m.secC);
+
+        // Grand Total display
+        grandTotalNum.textContent = String(m.grandTotal);
+        grandTotalPct.textContent = formatPct(m.overallPct);
+
+        const isPass = m.overallPct >= PASS_THRESHOLD;
+        grandStatusText.textContent = isPass ? "Pass (\u2265 40%)" : "Below 40%";
+        grandStatusText.className = "status-text " + (isPass ? "pass" : "fail");
+
+        const grandRatio = Math.max(0, Math.min(1, m.grandTotal / GRAND_MAX));
+        grandProgressFill.style.transform = "scaleX(" + grandRatio + ")";
+        grandProgressFill.classList.toggle("below-pass", !isPass);
+
+        // CO-wise progress bars
+        const coData = [
+          { id: "CO2", marks: m.co2Marks, max: m.co2Max, pct: m.co2Pct },
+          { id: "CO3", marks: m.co3Marks, max: m.co3Max, pct: m.co3Pct },
+          { id: "CO4", marks: m.co4Marks, max: m.co4Max, pct: m.co4Pct }
+        ];
+
+        coData.forEach(function (item) {
+          const ref = coUiRefs[item.id];
+          ref.marksEl.textContent = item.marks + " / " + item.max;
+          ref.pctEl.textContent = formatPct(item.pct);
+          const ratio = Math.max(0, Math.min(1, item.marks / item.max));
+          ref.fill.style.transform = "scaleX(" + ratio + ")";
+          ref.track.setAttribute("aria-valuenow", String(item.pct));
+        });
+
+        // Clear banner once all errors are resolved
+        if (Object.keys(invalidFields).length === 0) {
+          formErrorBanner.classList.add("hidden");
+          formErrorBanner.textContent = "";
+        }
+      }
+
+      function updateSaveModeHint() {
+        const existing = findRecordByUid(activeUid);
+        if (existing) {
+          saveModeHint.textContent = "UID " + existing.uid + " already exists \u2014 clicking saves an updated row.";
+        } else {
+          saveModeHint.textContent = "Adds a new row for UID " + activeUid + " to the spreadsheet below.";
+        }
+      }
+
+      function clearFormInputs() {
+        ALL_QUESTIONS.forEach(function (q) {
+          inputElements[q.id].value = "";
+          validateQuestionInput(q.id);
+        });
+        invalidFields = {};
+        formErrorBanner.classList.add("hidden");
+        formErrorBanner.textContent = "";
+        updateOrPairVisuals();
+        recalculateAll();
+      }
+
+      function loadRecordIntoCalculator(record) {
+        activeUid = record.uid;
+        activeUidDisplay.textContent = activeUid;
+        clearFormInputs();
+
+        const savedInputs = record.questionInputs || {};
+        ALL_QUESTIONS.forEach(function (q) {
+          const val = savedInputs[q.id];
+          if (val !== undefined && val !== null && val !== "") {
+            inputElements[q.id].value = String(val);
+            validateQuestionInput(q.id);
+          }
+        });
+
+        updateOrPairVisuals();
+        recalculateAll();
+        updateSaveModeHint();
+        renderSpreadsheet();
+      }
+
+      /* ==================== SCREEN 3: LIVE SPREADSHEET ==================== */
+      function buildTableHeaders() {
+        tableHeaderRow.textContent = "";
+
+        SPREADSHEET_COLUMNS.forEach(function (col) {
+          const th = document.createElement("th");
+          th.className = "sortable" + (col.headerClass ? " " + col.headerClass : "");
+          th.setAttribute("tabindex", "0");
+          th.setAttribute("data-sort-key", col.key);
+
+          const inner = document.createElement("span");
+          inner.className = "th-inner";
+
+          const lbl = document.createElement("span");
+          lbl.textContent = col.label;
+
+          const arrow = document.createElement("span");
+          arrow.className = "sort-arrow";
+          arrow.setAttribute("aria-hidden", "true");
+          arrow.textContent = "\u21c5";
+
+          inner.appendChild(lbl);
+          inner.appendChild(arrow);
+          th.appendChild(inner);
+
+          function triggerSort() {
+            if (sortState.key === col.key) {
+              sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+            } else {
+              sortState.key = col.key;
+              sortState.dir = col.type === "string" ? "asc" : "desc";
+            }
+            renderSpreadsheet();
+          }
+
+          th.addEventListener("click", triggerSort);
+          th.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              triggerSort();
+            }
+          });
+
+          tableHeaderRow.appendChild(th);
+        });
+
+        // Action column header
+        const actionTh = document.createElement("th");
+        actionTh.textContent = "Action";
+        tableHeaderRow.appendChild(actionTh);
+      }
+
+      function updateSortHeaderIndicators() {
+        const headers = tableHeaderRow.querySelectorAll("th.sortable");
+        headers.forEach(function (th) {
+          const key = th.getAttribute("data-sort-key");
+          const arrow = th.querySelector(".sort-arrow");
+          th.classList.remove("sorted-asc", "sorted-desc");
+          if (key === sortState.key) {
+            const isAsc = sortState.dir === "asc";
+            th.classList.add(isAsc ? "sorted-asc" : "sorted-desc");
+            th.setAttribute("aria-sort", isAsc ? "ascending" : "descending");
+            arrow.textContent = isAsc ? "\u25b2" : "\u25bc";
+          } else {
+            th.setAttribute("aria-sort", "none");
+            arrow.textContent = "\u21c5";
+          }
+        });
+      }
+
+      function getSortedRecords() {
+        const list = records.slice();
+        const col = SPREADSHEET_COLUMNS.find(function (c) {
+          return c.key === sortState.key;
+        }) || SPREADSHEET_COLUMNS[1];
+
+        const mult = sortState.dir === "asc" ? 1 : -1;
+
+        list.sort(function (a, b) {
+          const va = a[col.key];
+          const vb = b[col.key];
+
+          if (col.type === "string") {
+            return String(va).localeCompare(String(vb), undefined, { numeric: true, sensitivity: "base" }) * mult;
+          }
+          return (Number(va) - Number(vb)) * mult;
+        });
+
+        return list;
+      }
+
+      function renderSpreadsheet() {
+        updateSortHeaderIndicators();
+        tableBody.textContent = "";
+
+        const hasRows = records.length > 0;
+        emptyState.classList.toggle("hidden", hasRows);
+        exportCsvBtn.disabled = !hasRows;
+        clearAllBtn.disabled = !hasRows;
+
+        const sorted = getSortedRecords();
+
+        sorted.forEach(function (rec) {
+          const tr = document.createElement("tr");
+          const isPass = rec.overallPct >= PASS_THRESHOLD;
+          tr.className = isPass ? "row-pass" : "row-fail";
+
+          if (activeUid && normalizeUid(rec.uid) === normalizeUid(activeUid)) {
+            tr.classList.add("row-active-uid");
+          }
+
+          if (lastFlashedUid && normalizeUid(rec.uid) === normalizeUid(lastFlashedUid)) {
+            tr.classList.add("row-flash");
+          }
+
+          tr.title = "Click to load UID " + rec.uid + " into calculator";
+
+          tr.addEventListener("click", function () {
+            loadRecordIntoCalculator(rec);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            showToast("Loaded UID " + rec.uid + " into calculator.");
+          });
+
+          SPREADSHEET_COLUMNS.forEach(function (col) {
+            const td = document.createElement("td");
+            const val = col.displayKey ? rec[col.displayKey] : rec[col.key];
+
+            if (col.key === "uid") {
+              td.className = "cell-uid";
+              td.textContent = String(val);
+            } else if (col.key === "timestampMs") {
+              td.className = "cell-time";
+              td.textContent = String(val);
+            } else if (col.type === "percent") {
+              td.textContent = formatPct(Number(val));
+            } else if (col.type === "overallPercent") {
+              td.className = "cell-strong";
+              td.textContent = formatPct(Number(val));
+              const tag = document.createElement("span");
+              tag.className = "cell-outcome-tag";
+              tag.textContent = isPass ? "Pass" : "Fail";
+              td.appendChild(tag);
+            } else {
+              if (col.strong) td.className = "cell-strong";
+              td.textContent = String(val);
+            }
+
+            tr.appendChild(td);
+          });
+
+          // Action Cell: Delete Button
+          const actionTd = document.createElement("td");
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "row-delete-btn";
+          delBtn.textContent = "Delete";
+          delBtn.setAttribute("aria-label", "Delete record for UID " + rec.uid);
+
+          delBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            openConfirmModal(
+              "Delete Student Record",
+              "Are you sure you want to delete the saved row for UID \"" + rec.uid + "\"? This cannot be undone.",
+              "Delete Row",
+              function () {
+                records = records.filter(function (item) {
+                  return normalizeUid(item.uid) !== normalizeUid(rec.uid);
+                });
+                persistRecords();
+                updateSaveModeHint();
+                renderSpreadsheet();
+                updateUidSavedNote();
+                showToast("Deleted row for UID " + rec.uid + ".");
+              }
+            );
+          });
+
+          actionTd.appendChild(delBtn);
+          tr.appendChild(actionTd);
+          tableBody.appendChild(tr);
+        });
+
+        lastFlashedUid = null;
+        renderSpreadsheetFooter();
+      }
+
+      function renderSpreadsheetFooter() {
+        const count = records.length;
+        footerRowCount.textContent = String(count);
+
+        if (count === 0) {
+          footerAvgTotal.textContent = "0.00 / 60";
+          footerAvgPct.textContent = "0.0%";
+          footerPassCount.textContent = "0 / 0";
+          return;
+        }
+
+        let sumTotal = 0;
+        let sumPct = 0;
+        let passCount = 0;
+
+        records.forEach(function (r) {
+          sumTotal += Number(r.grandTotal);
+          sumPct += Number(r.overallPct);
+          if (Number(r.overallPct) >= PASS_THRESHOLD) passCount += 1;
+        });
+
+        const avgTotal = sumTotal / count;
+        const avgPct = sumPct / count;
+
+        footerAvgTotal.textContent = avgTotal.toFixed(2) + " / 60";
+        footerAvgPct.textContent = avgPct.toFixed(1) + "%";
+        footerPassCount.textContent = passCount + " / " + count;
+      }
+
+      /* ==================== CSV EXPORT ==================== */
+      function csvEscape(val) {
+        const str = String(val === undefined || val === null ? "" : val);
+        if (str.includes(",") || str.includes("\"") || str.includes("\n")) {
+          return "\"" + str.replace(/"/g, "\"\"") + "\"";
+        }
+        return str;
+      }
+
+      function exportToCsv() {
+        if (records.length === 0) {
+          showToast("No records to export yet.", true);
+          return;
+        }
+
+        const headers = SPREADSHEET_COLUMNS.map(function (c) {
+          return csvEscape(c.label);
+        }).join(",");
+
+        const sorted = getSortedRecords();
+        const rows = sorted.map(function (rec) {
+          return SPREADSHEET_COLUMNS.map(function (col) {
+            const raw = col.displayKey ? rec[col.displayKey] : rec[col.key];
+            if (col.type === "percent" || col.type === "overallPercent") {
+              return csvEscape(formatPct(Number(raw)));
+            }
+            return csvEscape(raw);
+          }).join(",");
+        });
+
+        const csvContent = "\uFEFF" + headers + "\r\n" + rows.join("\r\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "Computer_Networks_24CSH337_Results.csv";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 500);
+
+        showToast("Exported " + records.length + " row(s) to CSV.");
+      }
+
+      /* ==================== EVENT HANDLERS ==================== */
+      function updateUidSavedNote() {
+        if (records.length > 0) {
+          uidSavedCountNote.textContent =
+            records.length + " saved student record" + (records.length === 1 ? "" : "s") + " stored in this browser.";
+          uidSavedCountNote.classList.remove("hidden");
+        } else {
+          uidSavedCountNote.classList.add("hidden");
+        }
+      }
+
+      uidInput.addEventListener("input", function () {
+        if (uidInput.value.trim() !== "") {
+          uidInput.classList.remove("input-invalid");
+          uidInput.removeAttribute("aria-invalid");
+          uidError.classList.add("hidden");
+        }
+      });
+
+      uidForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const entered = uidInput.value.trim();
+
+        if (!entered) {
+          uidInput.classList.add("input-invalid");
+          uidInput.setAttribute("aria-invalid", "true");
+          uidError.classList.remove("hidden");
+          uidInput.focus();
+          return;
+        }
+
+        uidInput.classList.remove("input-invalid");
+        uidInput.removeAttribute("aria-invalid");
+        uidError.classList.add("hidden");
+
+        activeUid = entered;
+        activeUidDisplay.textContent = activeUid;
+
+        uidScreen.classList.add("hidden");
+        calculatorApp.classList.remove("hidden");
+
+        const existing = findRecordByUid(activeUid);
+        if (existing) {
+          loadRecordIntoCalculator(existing);
+          showToast("Loaded existing saved marks for UID " + existing.uid + ".");
+        } else {
+          clearFormInputs();
+          updateSaveModeHint();
+          renderSpreadsheet();
+        }
+
+        inputElements["Q1"].focus();
+      });
+
+      changeUidBtn.addEventListener("click", function () {
+        clearFormInputs();
+        activeUid = "";
+        activeUidDisplay.textContent = "";
+        uidInput.value = "";
+        uidInput.classList.remove("input-invalid");
+        uidInput.removeAttribute("aria-invalid");
+        uidError.classList.add("hidden");
+
+        calculatorApp.classList.add("hidden");
+        uidScreen.classList.remove("hidden");
+        updateUidSavedNote();
+        uidInput.focus();
+      });
+
+      saveRowBtn.addEventListener("click", function () {
+        // Re-validate all inputs before saving
+        ALL_QUESTIONS.forEach(function (q) {
+          validateQuestionInput(q.id);
+        });
+
+        const invalidKeys = Object.keys(invalidFields);
+        if (invalidKeys.length > 0) {
+          const firstKey = invalidKeys[0];
+          formErrorBanner.textContent =
+            "Fix invalid marks before saving (" + invalidKeys.join(", ") + ").";
+          formErrorBanner.classList.remove("hidden");
+          inputElements[firstKey].focus();
+          showToast("Please correct highlighted mark inputs before saving.", true);
+          return;
+        }
+
+        const marks = getCurrentValues();
+        const rawInputs = getRawQuestionInputs();
+        const metrics = computeMetrics(marks);
+        const now = new Date();
+
+        const newRow = {
+          uid: activeUid,
+          timestamp: formatTimestamp(now),
+          timestampMs: now.getTime(),
+          secA: metrics.secA,
+          secB: metrics.secB,
+          secC: metrics.secC,
+          co2Marks: metrics.co2Marks,
+          co2Max: metrics.co2Max,
+          co2Pct: metrics.co2Pct,
+          co3Marks: metrics.co3Marks,
+          co3Max: metrics.co3Max,
+          co3Pct: metrics.co3Pct,
+          co4Marks: metrics.co4Marks,
+          co4Max: metrics.co4Max,
+          co4Pct: metrics.co4Pct,
+          grandTotal: metrics.grandTotal,
+          outOf: metrics.outOf,
+          overallPct: metrics.overallPct,
+          questionInputs: rawInputs
+        };
+
+        const idx = records.findIndex(function (r) {
+          return normalizeUid(r.uid) === normalizeUid(activeUid);
+        });
+
+        let actionWord = "Saved";
+        if (idx >= 0) {
+          records[idx] = newRow;
+          actionWord = "Updated";
+        } else {
+          records.push(newRow);
+        }
+
+        lastFlashedUid = activeUid;
+        persistRecords();
+        updateSaveModeHint();
+        renderSpreadsheet();
+        updateUidSavedNote();
+        showToast(actionWord + " row for UID " + activeUid + " (" + metrics.grandTotal + "/60).");
+      });
+
+      resetCalcBtn.addEventListener("click", function () {
+        clearFormInputs();
+        showToast("Calculator inputs cleared. Spreadsheet data unchanged.");
+        inputElements["Q1"].focus();
+      });
+
+      exportCsvBtn.addEventListener("click", exportToCsv);
+
+      clearAllBtn.addEventListener("click", function () {
+        if (records.length === 0) return;
+        openConfirmModal(
+          "Clear All Saved Data",
+          "This will permanently wipe all " + records.length + " saved student record(s) from local storage. Do you want to continue?",
+          "Clear All Data",
+          function () {
+            records = [];
+            try {
+              localStorage.removeItem(STORAGE_KEY);
+            } catch (err) {
+              // ignore storage error
+            }
+            updateSaveModeHint();
+            renderSpreadsheet();
+            updateUidSavedNote();
+            showToast("All saved spreadsheet data cleared.");
+          }
+        );
+      });
+
+      /* ==================== INITIALIZE ==================== */
+      buildSectionCards();
+      buildCoBreakdownPanel();
+      buildTableHeaders();
+      recalculateAll();
+      renderSpreadsheet();
+      updateUidSavedNote();
+      uidInput.focus();
+    })();
+  </script>
+</body>
+</html>
